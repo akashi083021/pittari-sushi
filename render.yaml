@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: pittari-sushi
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
