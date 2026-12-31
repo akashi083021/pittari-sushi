@@ -559,7 +559,8 @@ function icon(g,k){ // 64×64
 }
 
 // ---- 絵 ----
-const rr=(g,x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
+const rr=(g,x,y,w,h,r)=>{w=Math.max(0,w);h=Math.max(0,h);r=Math.min(r,w/2,h/2); // 細すぎる形でもエラーにしない
+  g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
 const rnd=i=>{const s=Math.sin(i*127.1)*43758.5;return s-Math.floor(s)};
 function kan(g,p,y){ // y = 上端
   const {x,w,ox,ow}=p,[,col,ln,kind]=p.g?[0,'#ffcf2e','#fff4b8','stripe']:NETA[p.t],gun=kind==='ikura'||kind==='uni';
@@ -577,7 +578,7 @@ function kan(g,p,y){ // y = 上端
     return g.restore();
   }
   // シャリ
-  rr(g,x+3,y+17,w-6,LH-17,8);g.fillStyle='#fffdf6';g.fill();
+  rr(g,x+Math.min(3,w*.15),y+17,w-Math.min(6,w*.3),LH-17,8);g.fillStyle='#fffdf6';g.fill();
   g.save();g.clip();g.fillStyle='#e9dfca';g.fillRect(x,y+LH-4,w,4);g.strokeStyle='#e4dac6';g.lineWidth=1.3;
   for(let i=0;i<ow/7;i++){const a=ox+i*7+rnd(i)*5,b=y+26+rnd(i+40)*10;g.beginPath();g.ellipse(a,b,3,1.6,rnd(i+7)*3,0,7);g.stroke()}
   g.restore();
@@ -687,7 +688,8 @@ function step(dt){
   else tg=Math.max(h-92*S,h*.6+(n+1)*LH*S);
   const e=1-Math.exp(-(G.mode==='over'?4:9)*dt);gy+=(tg-gy)*e;z+=(tz-z)*e;
 }
-function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(frame)}
+function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;requestAnimationFrame(frame); // 先に次を予約し、1コマ失敗してもゲームは止めない
+  try{step(dt);draw()}catch(e){if(!frame.err){frame.err=1;console.error(e)}}}
 function size(){
   W=innerWidth;const h=innerHeight;S=Math.min(W/360,h/600,1.5);H=h/S;X0=W/2-180*S;
   const d=devicePixelRatio>2?2:devicePixelRatio||1;cv.width=W*d;cv.height=h*d;gy=Math.max(h-92*S,h*.6+G.stack.length*LH*S);
